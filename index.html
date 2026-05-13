@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Máquina de Turing - OVA Interactivo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px 25px;
+            background: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            color: #667eea;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .content-section {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 0.5s;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        h3 {
+            color: #764ba2;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .definition-box {
+            background: #f8f9ff;
+            border-left: 5px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .important-note {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .machine-container {
+            background: #f5f5f5;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .tape {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+            overflow-x: auto;
+            padding: 20px 0;
+        }
+
+        .cell {
+            width: 60px;
+            height: 60px;
+            border: 2px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            background: white;
+            position: relative;
+        }
+
+        .cell.head {
+            border-color: #667eea;
+            border-width: 4px;
+            background: #e8ebff;
+        }
+
+        .head-indicator {
+            position: absolute;
+            top: -30px;
+            font-size: 2em;
+            color: #667eea;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .state-display {
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            font-size: 1.3em;
+        }
+
+        .example-selector {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .example-btn {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .example-btn:hover {
+            background: #764ba2;
+            transform: scale(1.05);
+        }
+
+        .input-group {
+            margin: 20px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .step-log {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .step-item {
+            padding: 8px;
+            margin: 5px 0;
+            background: white;
+            border-left: 3px solid #667eea;
+            border-radius: 3px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9ff;
+        }
+
+        .quiz-option {
+            padding: 15px;
+            margin: 10px 0;
+            background: #f8f9ff;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quiz-option:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .quiz-option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .quiz-option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .speed-control input[type="range"] {
+            width: 200px;
+        }
+
+        ul, ol {
+            margin-left: 25px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin: 8px 0;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                width: 100%;
+            }
+
+            .cell {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2em;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔧 Máquina de Turing</h1>
+            <p class="subtitle">Objeto Virtual de Aprendizaje Interactivo</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('teoria')">📚 Teoría</button>
+            <button class="tab-btn" onclick="showTab('componentes')">⚙️ Componentes</button>
+            <button class="tab-btn" onclick="showTab('simulador')">🎮 Simulador</button>
+            <button class="tab-btn" onclick="showTab('ejemplos')">💡 Ejemplos</button>
+            <button class="tab-btn" onclick="showTab('practica')">✍️ Práctica</button>
+        </div>
+
+        <!-- Sección Teoría -->
+        <div id="teoria" class="content-section active">
+            <h2>Introducción a las Máquinas de Turing</h2>
+            
+            <p>La <strong>Máquina de Turing</strong> es un modelo matemático de computación que define una máquina abstracta, la cual manipula símbolos en una cinta de acuerdo con un conjunto de reglas. Fue propuesta por Alan Turing en 1936.</p>
+
+            <div class="definition-box">
+                <h3>Definición Formal</h3>
+                <p>Una Máquina de Turing es una 7-tupla M = (Q, Σ, Γ, δ, q₀, B, F) donde:</p>
+                <ul>
+                    <li><strong>Q</strong>: Conjunto finito de estados</li>
+                    <li><strong>Σ</strong>: Alfabeto de entrada (símbolos que puede leer)</li>
+                    <li><strong>Γ</strong>: Alfabeto de la cinta (Σ ⊆ Γ)</li>
+                    <li><strong>δ</strong>: Función de transición Q × Γ → Q × Γ × {L, R, S}</li>
+                    <li><strong>q₀</strong>: Estado inicial (q₀ ∈ Q)</li>
+                    <li><strong>B</strong>: Símbolo blanco (B ∈ Γ - Σ)</li>
+                    <li><strong>F</strong>: Conjunto de estados finales (F ⊆ Q)</li>
+                </ul>
+            </div>
+
+            <h3>¿Por qué es importante?</h3>
+            <p>La Máquina de Turing es fundamental en ciencias de la computación porque:</p>
+            <ol>
+                <li>Define el concepto de <strong>computabilidad</strong>: qué problemas pueden resolverse algorítmicamente</li>
+                <li>Establece los límites teóricos de la computación</li>
+                <li>Es equivalente a cualquier computadora digital moderna (Tesis de Church-Turing)</li>
+                <li>Permite clasificar problemas según su complejidad computacional</li>
+            </ol>
+
+            <div class="important-note">
+                <strong>💡 Concepto Clave:</strong> A pesar de su simplicidad, una Máquina de Turing puede simular cualquier algoritmo de computadora, sin importar cuán complejo sea.
+            </div>
+
+            <h3>Funcionamiento Básico</h3>
+            <p>La máquina opera de la siguiente manera:</p>
+            <ol>
+                <li>Lee el símbolo en la posición actual de la cinta</li>
+                <li>Consulta su tabla de transiciones basándose en:
+                    <ul>
+                        <li>Estado actual</li>
+                        <li>Símbolo leído</li>
+                    </ul>
+                </li>
+                <li>Ejecuta tres acciones simultáneas:
+                    <ul>
+                        <li>Escribe un nuevo símbolo (puede ser el mismo)</li>
+                        <li>Mueve el cabezal (Izquierda, Derecha o Sin movimiento)</li>
+                        <li>Cambia a un nuevo estado</li>
+                    </ul>
+                </li>
+                <li>Repite hasta alcanzar un estado final o no tener transición definida</li>
+            </ol>
+        </div>
+
+        <!-- Sección Componentes -->
+        <div id="componentes" class="content-section">
+            <h2>Componentes de la Máquina de Turing</h2>
+
+            <h3>1. La Cinta (Tape)</h3>
+            <div class="definition-box">
+                <p>Una cinta infinita dividida en celdas, cada una conteniendo un símbolo del alfabeto Γ. Es la memoria de la máquina.</p>
+                <ul>
+                    <li>Infinita en ambas direcciones (teóricamente)</li>
+                    <li>Cada celda contiene exactamente un símbolo</li>
+                    <li>Inicialmente, contiene la entrada y celdas en blanco (B)</li>
+                </ul>
+            </div>
+
+            <h3>2. El Cabezal Lector/Escritor (Head)</h3>
+            <div class="definition-box">
+                <p>Dispositivo que puede leer y escribir símbolos en la cinta, y moverse una celda a la vez.</p>
+                <ul>
+                    <li>Lee el símbolo en la posición actual</li>
+                    <li>Puede escribir un nuevo símbolo</li>
+                    <li>Se mueve: Izquierda (L), Derecha (R) o Sin movimiento (S)</li>
+                </ul>
+            </div>
+
+            <h3>3. Estados (States)</h3>
+            <div class="definition-box">
+                <p>Conjunto finito de condiciones en las que puede estar la máquina.</p>
+                <ul>
+                    <li><strong>q₀</strong>: Estado inicial (donde comienza)</li>
+                    <li><strong>Estados intermedios</strong>: Procesan la información</li>
+                    <li><strong>Estados finales (F)</strong>: Estados de aceptación/rechazo</li>
+                </ul>
+            </div>
+
+            <h3>4. Función de Transición (δ)</h3>
+            <div class="definition-box">
+                <p>El "programa" de la máquina. Define qué hacer en cada situación.</p>
+                <p><strong>Formato:</strong> δ(estado_actual, símbolo_leído) = (nuevo_estado, símbolo_escribir, dirección)</p>
+            </div>
+
+            <h3>Tabla de Transiciones - Ejemplo</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Estado Actual</th>
+                        <th>Símbolo Leído</th>
+                        <th>Nuevo Estado</th>
+                        <th>Símbolo Escrito</th>
+                        <th>Movimiento</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>q₀</td>
+                        <td>0</td>
+                        <td>q₀</td>
+                        <td>0</td>
+                        <td>R (Derecha)</td>
+                    </tr>
+                    <tr>
+                        <td>q₀</td>
+                        <td>1</td>
+                        <td>q₀</td>
+                        <td>1</td>
+                        <td>R (Derecha)</td>
+                    </tr>
+                    <tr>
+                        <td>q₀</td>
+                        <td>B (Blanco)</td>
+                        <td>q₁</td>
+                        <td>B</td>
+                        <td>L (Izquierda)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Sección Simulador -->
+        <div id="simulador" class="content-section">
+            <h2>Simulador Interactivo</h2>
+            
+            <div class="input-group">
+                <label>Entrada (usa 0, 1 y espacios para blanco):</label>
+                <input type="text" id="customInput" placeholder="Ejemplo: 101" maxlength="20">
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" onclick="initializeMachine()">⚡ Inicializar</button>
+                <button class="btn btn-success" id="stepBtn" onclick="step()" disabled>➡️ Paso</button>
+                <button class="btn btn-primary" id="runBtn" onclick="run()" disabled>▶️ Ejecutar</button>
+                <button class="btn btn-secondary" onclick="pause()">⏸️ Pausar</button>
+                <button class="btn btn-secondary" onclick="reset()">🔄 Reset</button>
+            </div>
+
+            <div class="speed-control">
+                <label>Velocidad:</label>
+                <input type="range" id="speedSlider" min="100" max="2000" value="1000" step="100">
+                <span id="speedLabel">1.0x</span>
+            </div>
+
+            <div class="machine-container">
+                <div class="state-display" id="stateDisplay">
+                    Estado: <span id="currentState">-</span> | 
+                    Símbolo: <span id="currentSymbol">-</span> |
+                    Pasos: <span id="stepCount">0</span>
+                </div>
+
+                <div class="tape" id="tape"></div>
+            </div>
+
+            <div class="step-log">
+                <h3>Registro de Ejecución:</h3>
+                <div id="logContainer"></div>
+            </div>
+
+            <div class="important-note">
+                <strong>💡 Instrucciones:</strong>
+                <ol>
+                    <li>Ingresa una cadena de 0s y 1s</li>
+                    <li>Haz clic en "Inicializar" para preparar la máquina</li>
+                    <li>Usa "Paso" para ver cada transición individualmente</li>
+                    <li>Usa "Ejecutar" para ver la ejecución completa automáticamente</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Sección Ejemplos -->
+        <div id="ejemplos" class="content-section">
+            <h2>Ejemplos Interactivos</h2>
+
+            <div class="example-selector">
+                <button class="example-btn" onclick="loadExample('binary')">📊 Reconocer Binarios</button>
+                <button class="example-btn" onclick="loadExample('palindrome')">🔄 Palíndromos</button>
+                <button class="example-btn" onclick="loadExample('increment')">➕ Incrementar</button>
+                <button class="example-btn" onclick="loadExample('copy')">📋 Copiar Cadena</button>
+            </div>
+
+            <div id="exampleContent"></div>
+        </div>
+
+        <!-- Sección Práctica -->
+        <div id="practica" class="content-section">
+            <h2>Ejercicios de Práctica</h2>
+
+            <h3>Cuestionario de Comprensión</h3>
+            
+            <div style="margin: 30px 0;">
+                <h4>Pregunta 1: ¿Cuál es el propósito del cabezal en una Máquina de Turing?</h4>
+                <div class="quiz-option" onclick="checkAnswer(this, false)">
+                    A) Solo puede leer símbolos de la cinta
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(this, true)">
+                    B) Lee y escribe símbolos, y se mueve por la cinta
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(this, false)">
+                    C) Almacena el estado actual de la máquina
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(this, false)">
+                    D) Define las reglas de transición
+                </div>
+            </div>
+
+            <div style="margin: 30px 0;">
+                <h4>Pregunta 2: ¿Qué representa la función de transición δ?</h4>
+                <div class="quiz-option" onclick="checkAnswer(this, false)">
+                    A) El alfabeto de entrada
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(this, false)">
+                    B) Los estados finales
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(this, true)">
+                    C) Las reglas que determinan el comportamiento de la máquina
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(this, false)">
+                    D) El contenido inicial de la cinta
+                </div>
+            </div>
+
+            <div style="margin: 30px 0;">
+                <h4>Pregunta 3: ¿Cuántos símbolos puede escribir el cabezal en cada paso?</h4>
+                <div class="quiz-option" onclick="checkAnswer(this, false)">
+                    A) Ninguno, solo lee
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(this, true)">
+                    B) Exactamente uno
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(this, false)">
+                    C) Dos o más
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(this, false)">
+                    D) Depende del estado
+                </div>
+            </div>
+
+            <h3 style="margin-top: 40px;">Desafíos de Diseño</h3>
+            <div class="definition-box">
+                <h4>Desafío 1: Máquina que acepta 0ⁿ1ⁿ</h4>
+                <p>Diseña una Máquina de Turing que acepte cadenas de la forma 0ⁿ1ⁿ (mismo número de 0s que de 1s consecutivos).</p>
+                <p><strong>Ejemplos válidos:</strong> 01, 0011, 000111</p>
+                <p><strong>Ejemplos inválidos:</strong> 001, 0111, 10</p>
+            </div>
+
+            <div class="definition-box">
+                <h4>Desafío 2: Máquina que suma 1</h4>
+                <p>Diseña una Máquina de Turing que tome un número binario y le sume 1.</p>
+                <p><strong>Ejemplo:</strong> 101 → 110, 111 → 1000</p>
+            </div>
+
+            <div class="definition-box">
+                <h4>Desafío 3: Máquina que invierte cadenas</h4>
+                <p>Diseña una Máquina de Turing que invierta una cadena binaria.</p>
+                <p><strong>Ejemplo:</strong> 1011 → 1101</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales del simulador
+        let tape = [];
+        let head = 0;
+        let state = 'q0';
+        let steps = 0;
+        let running = false;
+        let speed = 1000;
+        let currentMachine = null;
+
+        // Máquinas de ejemplo predefinidas
+        const machines = {
+            binary: {
+                name: "Reconocedor de Binarios",
+                description: "Verifica que la entrada solo contenga 0s y 1s",
+                states: ['q0', 'q1', 'qaccept', 'qreject'],
+                transitions: {
+                    'q0': {
+                        '0': ['q0', '0', 'R'],
+                        '1': ['q0', '1', 'R'],
+                        'B': ['qaccept', 'B', 'S']
+                    }
+                },
+                initialState: 'q0',
+                acceptStates: ['qaccept']
+            },
+            palindrome: {
+                name: "Verificador de Palíndromos",
+                description: "Verifica si una cadena binaria es un palíndromo",
+                states: ['q0', 'q1', 'q2', 'q3', 'q4', 'qaccept', 'qreject'],
+                transitions: {
+                    'q0': {
+                        '0': ['q1', 'B', 'R'],
+                        '1': ['q2', 'B', 'R'],
+                        'B': ['qaccept', 'B', 'S']
+                    },
+                    'q1': {
+                        '0': ['q1', '0', 'R'],
+                        '1': ['q1', '1', 'R'],
+                        'B': ['q3', 'B', 'L']
+                    },
+                    'q2': {
+                        '0': ['q2', '0', 'R'],
+                        '1': ['q2', '1', 'R'],
+                        'B': ['q4', 'B', 'L']
+                    },
+                    'q3': {
+                        '0': ['q0', 'B', 'L'],
+                        '1': ['qreject', '1', 'S'],
+                        'B': ['qaccept', 'B', 'S']
+                    },
+                    'q4': {
+                        '1': ['q0', 'B', 'L'],
+                        '0': ['qreject', '0', 'S'],
+                        'B': ['qaccept', 'B', 'S']
+                    },
+                    'q0-return': {
+                        '0': ['q0-return', '0', 'L'],
+                        '1': ['q0-return', '1', 'L'],
+                        'B': ['q0', 'B', 'R']
+                    }
+                },
+                initialState: 'q0',
+                acceptStates: ['qaccept']
+            },
+            increment: {
+                name: "Incrementar Número Binario",
+                description: "Suma 1 a un número binario",
+                states: ['q0', 'q1', 'q2', 'qaccept'],
+                transitions: {
+                    'q0': {
+                        '0': ['q0', '0', 'R'],
+                        '1': ['q0', '1', 'R'],
+                        'B': ['q1', 'B', 'L']
+                    },
+                    'q1': {
+                        '0': ['q2', '1', 'L'],
+                        '1': ['q1', '0', 'L'],
+                        'B': ['q2', '1', 'L']
+                    },
+                    'q2': {
+                        '0': ['q2', '0', 'L'],
+                        '1': ['q2', '1', 'L'],
+                        'B': ['qaccept', 'B', 'R']
+                    }
+                },
+                initialState: 'q0',
+                acceptStates: ['qaccept']
+            },
+            copy: {
+                name: "Copiar Cadena",
+                description: "Duplica una cadena binaria con un separador",
+                states: ['q0', 'q1', 'q2', 'q3', 'q4', 'qaccept'],
+                transitions: {
+                    'q0': {
+                        '0': ['q1', 'X', 'R'],
+                        '1': ['q2', 'X', 'R'],
+                        'B': ['qaccept', 'B', 'S']
+                    },
+                    'q1': {
+                        '0': ['q1', '0', 'R'],
+                        '1': ['q1', '1', 'R'],
+                        'B': ['q3', '0', 'L']
+                    },
+                    'q2': {
+                        '0': ['q2', '0', 'R'],
+                        '1': ['q2', '1', 'R'],
+                        'B': ['q3', '1', 'L']
+                    },
+                    'q3': {
+                        '0': ['q3', '0', 'L'],
+                        '1': ['q3', '1', 'L'],
+                        'X': ['q0', 'X', 'R']
+                    }
+                },
+                initialState: 'q0',
+                acceptStates: ['qaccept']
+            }
+        };
+
+        // Función para cambiar de pestaña
+        function showTab(tabName) {
+            const sections = document.querySelectorAll('.content-section');
+            const buttons = document.querySelectorAll('.tab-btn');
+            
+            sections.forEach(section => section.classList.remove('active'));
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Función para inicializar la máquina
+        function initializeMachine() {
+            const input = document.getElementById('customInput').value || '101';
+            tape = input.split('');
+            
+            // Agregar blancos al final
+            for (let i = 0; i < 10; i++) {
+                tape.push('B');
+            }
+            
+            // Agregar blancos al inicio
+            tape.unshift('B', 'B', 'B');
+            
+            head = 3;
+            state = 'q0';
+            steps = 0;
+            
+            currentMachine = machines.binary;
+            
+            updateDisplay();
+            document.getElementById('stepBtn').disabled = false;
+            document.getElementById('runBtn').disabled = false;
+            
+            addLog('Máquina inicializada con entrada: ' + input);
+        }
+
+        // Función para ejecutar un paso
+        function step() {
+            if (!currentMachine) {
+                alert('Primero inicializa la máquina');
+                return;
+            }
+
+            const currentSymbol = tape[head];
+            const transition = currentMachine.transitions[state];
+            
+            if (!transition || !transition[currentSymbol]) {
+                if (currentMachine.acceptStates.includes(state)) {
+                    addLog('✅ CADENA ACEPTADA en estado ' + state);
+                } else {
+                    addLog('❌ CADENA RECHAZADA - No hay transición para (' + state + ', ' + currentSymbol + ')');
+                }
+                document.getElementById('stepBtn').disabled = true;
+                document.getElementById('runBtn').disabled = true;
+                return;
+            }
+
+            const [newState, writeSymbol, direction] = transition[currentSymbol];
+            
+            addLog(`Paso ${steps + 1}: (${state}, ${currentSymbol}) → (${newState}, ${writeSymbol}, ${direction})`);
+            
+            tape[head] = writeSymbol;
+            state = newState;
+            
+            if (direction === 'R') {
+                head++;
+                if (head >= tape.length) tape.push('B');
+            } else if (direction === 'L') {
+                head--;
+                if (head < 0) {
+                    tape.unshift('B');
+                    head = 0;
+                }
+            }
+            
+            steps++;
+            updateDisplay();
+            
+            if (currentMachine.acceptStates.includes(state)) {
+                addLog('✅ CADENA ACEPTADA');
+                document.getElementById('stepBtn').disabled = true;
+                document.getElementById('runBtn').disabled = true;
+            }
+        }
+
+        // Función para ejecutar automáticamente
+        function run() {
+            if (running) return;
+            running = true;
+            runStep();
+        }
+
+        function runStep() {
+            if (!running) return;
+            
+            step();
+            
+            if (!document.getElementById('stepBtn').disabled) {
+                setTimeout(runStep, speed);
+            } else {
+                running = false;
+            }
+        }
+
+        // Función para pausar
+        function pause() {
+            running = false;
+        }
+
+        // Función para resetear
+        function reset() {
+            tape = [];
+            head = 0;
+            state = 'q0';
+            steps = 0;
+            running = false;
+            currentMachine = null;
+            
+            document.getElementById('tape').innerHTML = '';
+            document.getElementById('currentState').textContent = '-';
+            document.getElementById('currentSymbol').textContent = '-';
+            document.getElementById('stepCount').textContent = '0';
+            document.getElementById('logContainer').innerHTML = '';
+            document.getElementById('stepBtn').disabled = true;
+            document.getElementById('runBtn').disabled = true;
+        }
+
+        // Función para actualizar la visualización
+        function updateDisplay() {
+            const tapeDiv = document.getElementById('tape');
+            tapeDiv.innerHTML = '';
+            
+            const start = Math.max(0, head - 5);
+            const end = Math.min(tape.length, head + 6);
+            
+            for (let i = start; i < end; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                if (i === head) {
+                    cell.className += ' head';
+                    const indicator = document.createElement('div');
+                    indicator.className = 'head-indicator';
+                    indicator.textContent = '▼';
+                    cell.appendChild(indicator);
+                }
+                cell.textContent = tape[i] === 'B' ? '_' : tape[i];
+                if (i === head && cell.textContent === '_') {
+                    cell.innerHTML = '<div class="head-indicator">▼</div>_';
+                }
+                tapeDiv.appendChild(cell);
+            }
+            
+            document.getElementById('currentState').textContent = state;
+            document.getElementById('currentSymbol').textContent = tape[head] === 'B' ? 'Blanco' : tape[head];
+            document.getElementById('stepCount').textContent = steps;
+        }
+
+        // Función para agregar log
+        function addLog(message) {
+            const logContainer = document.getElementById('logContainer');
+            const logItem = document.createElement('div');
+            logItem.className = 'step-item';
+            logItem.textContent = message;
+            logContainer.appendChild(logItem);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        // Control de velocidad
+        document.getElementById('speedSlider').addEventListener('input', function(e) {
+            speed = 2100 - parseInt(e.target.value);
+            const speedFactor = (2000 / speed).toFixed(1);
+            document.getElementById('speedLabel').textContent = speedFactor + 'x';
+        });
+
+        // Función para cargar ejemplos
+        function loadExample(exampleName) {
+            currentMachine = machines[exampleName];
+            const contentDiv = document.getElementById('exampleContent');
+            
+            let html = `
+                <div class="definition-box">
+                    <h3>${currentMachine.name}</h3>
+                    <p><strong>Descripción:</strong> ${currentMachine.description}</p>
+                    
+                    <h4>Tabla de Transiciones:</h4>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Estado</th>
+                                <th>Símbolo</th>
+                                <th>Nuevo Estado</th>
+                                <th>Escribir</th>
+                                <th>Mover</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            for (const [fromState, transitions] of Object.entries(currentMachine.transitions)) {
+                for (const [symbol, [toState, write, move]] of Object.entries(transitions)) {
+                    html += `
+                        <tr>
+                            <td>${fromState}</td>
+                            <td>${symbol === 'B' ? 'Blanco' : symbol}</td>
+                            <td>${toState}</td>
+                            <td>${write === 'B' ? 'Blanco' : write}</td>
+                            <td>${move === 'R' ? 'Derecha →' : move === 'L' ? 'Izquierda ←' : 'Sin movimiento'}</td>
+                        </tr>
+                    `;
+                }
+            }
+            
+            html += `
+                        </tbody>
+                    </table>
+                    
+                    <div class="controls" style="margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="loadExampleToSimulator('${exampleName}')">
+                            🚀 Probar en el Simulador
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // Agregar casos de prueba según el ejemplo
+            if (exampleName === 'binary') {
+                html += `
+                    <div class="important-note">
+                        <h4>Casos de Prueba Sugeridos:</h4>
+                        <ul>
+                            <li><strong>101</strong> - Debería aceptar (solo contiene 0 y 1)</li>
+                            <li><strong>1100</strong> - Debería aceptar</li>
+                            <li><strong>111</strong> - Debería aceptar</li>
+                        </ul>
+                    </div>
+                `;
+            } else if (exampleName === 'palindrome') {
+                html += `
+                    <div class="important-note">
+                        <h4>Casos de Prueba Sugeridos:</h4>
+                        <ul>
+                            <li><strong>101</strong> - Debería aceptar (es palíndromo)</li>
+                            <li><strong>11011</strong> - Debería aceptar</li>
+                            <li><strong>1001</strong> - Debería aceptar</li>
+                            <li><strong>110</strong> - Debería rechazar (no es palíndromo)</li>
+                        </ul>
+                    </div>
+                `;
+            } else if (exampleName === 'increment') {
+                html += `
+                    <div class="important-note">
+                        <h4>Casos de Prueba Sugeridos:</h4>
+                        <ul>
+                            <li><strong>101</strong> → 110 (5 + 1 = 6)</li>
+                            <li><strong>111</strong> → 1000 (7 + 1 = 8)</li>
+                            <li><strong>1</strong> → 10 (1 + 1 = 2)</li>
+                        </ul>
+                    </div>
+                `;
+            } else if (exampleName === 'copy') {
+                html += `
+                    <div class="important-note">
+                        <h4>Casos de Prueba Sugeridos:</h4>
+                        <ul>
+                            <li><strong>01</strong> - Copia la cadena</li>
+                            <li><strong>11</strong> - Copia la cadena</li>
+                            <li><strong>101</strong> - Copia la cadena</li>
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            contentDiv.innerHTML = html;
+        }
+
+        // Función para cargar ejemplo al simulador
+        function loadExampleToSimulator(exampleName) {
+            showTab('simulador');
+            currentMachine = machines[exampleName];
+            
+            // Sugerir entrada según el ejemplo
+            const suggestions = {
+                'binary': '101',
+                'palindrome': '10101',
+                'increment': '111',
+                'copy': '101'
+            };
+            
+            document.getElementById('customInput').value = suggestions[exampleName];
+            setTimeout(() => {
+                document.querySelector('.tab-btn:nth-child(3)').click();
+            }, 100);
+        }
+
+        // Función para verificar respuestas del quiz
+        function checkAnswer(element, isCorrect) {
+            const options = element.parentElement.querySelectorAll('.quiz-option');
+            options.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+            });
+            
+            if (isCorrect) {
+                element.classList.add('correct');
+                element.innerHTML += ' ✓ ¡Correcto!';
+            } else {
+                element.classList.add('incorrect');
+                element.innerHTML += ' ✗ Incorrecto';
+                
+                options.forEach(opt => {
+                    if (opt !== element && !opt.classList.contains('incorrect')) {
+                        opt.classList.add('correct');
+                        opt.innerHTML += ' ← Respuesta correcta';
+                    }
+                });
+            }
+        }
+
+        // Inicialización al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            // Activar la primera pestaña
+            showTab('teoria');
+        });
+    </script>
+</body>
+</html>
+                    
